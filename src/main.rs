@@ -1,46 +1,31 @@
-use std::{collections::HashMap, fs::File, io::{self, BufRead, BufReader}};
+use std::{
+    collections::HashMap,
+    error::Error,
+    fs::File,
+    io::{BufRead, BufReader},
+};
 
-fn main() -> io::Result<()> {
+fn main() -> Result<(), Box<dyn Error>> {
     let file = File::open("day1")?;
     let reader = BufReader::new(file);
 
-    let mut id_counts = HashMap::new();
+    let mut id_counts: HashMap<_, usize> = HashMap::new();
 
     for line in reader.lines() {
-        let line = line?;
-        let num: i32 = line.parse().unwrap();
+        let num: i32 = line?.parse()?;
 
-        if let Some(old_count) = id_counts.get(&num) {
-            id_counts.insert(num, old_count+1);
-        } else {
-            id_counts.insert(num, 1);
-        }
+        *id_counts.entry(num).or_default() += 1;
     }
 
-    let mut id_counts_ranked = Vec::new();
+    let mut ids_by_count: Vec<_> = id_counts.keys().copied().collect();
 
-    for (num, count) in &id_counts {
-        id_counts_ranked.push((count, num));
-    }
+    ids_by_count.sort_by_key(|id| id_counts[id]);
 
-    id_counts_ranked.sort();
+    let most_common_prod: i32 = ids_by_count.iter().rev().take(3).product();
+    let least_common_prod: i32 = ids_by_count.iter().take(3).product();
 
-    let unique_id_ct = id_counts.len();
-
-    let mut most_common_prod = 1;
-
-    for i in unique_id_ct-3..unique_id_ct {
-        most_common_prod *= id_counts_ranked[i].1;
-    }
-
-    let mut least_common_prod = 1;
-
-    for i in 0..3 {
-        least_common_prod *= id_counts_ranked[i].1;
-    }
-
-    println!("{:?}", most_common_prod);
-    println!("{:?}", least_common_prod);
+    println!("Product of the three most common ids: {most_common_prod}");
+    println!("Product of the three least common ids: {least_common_prod}");
 
     Ok(())
 }
