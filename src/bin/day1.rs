@@ -6,7 +6,7 @@ use std::{
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let file = File::open("day1")?;
+    let file = File::open("input/day1")?;
     let reader = BufReader::new(file);
 
     // Have to annotate usize here because of the or_default later.
