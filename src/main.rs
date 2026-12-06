@@ -9,18 +9,28 @@ fn main() -> Result<(), Box<dyn Error>> {
     let file = File::open("day1")?;
     let reader = BufReader::new(file);
 
+    // Have to annotate usize here because of the or_default later.
     let mut id_counts: HashMap<_, usize> = HashMap::new();
 
     for line in reader.lines() {
-        let num: i32 = line?.parse()?;
+        let id: i32 = line?.parse()?;
 
-        *id_counts.entry(num).or_default() += 1;
+        *id_counts.entry(id).or_default() += 1;
     }
 
+    // We use copied because it's easier to work with i32, and it even takes
+    // up less space than &i32.
     let mut ids_by_count: Vec<_> = id_counts.keys().copied().collect();
 
-    ids_by_count.sort_by_key(|id| id_counts[id]);
+    // Count ties could produce ambiguity here, but from the problem statement
+    // it seems clear that the data have been engineered to avoid this.
+    ids_by_count.sort_unstable_by_key(|id| id_counts[id]);
 
+    // We can call rev here because the Vec iterator is a DoubleEndedIterator,
+    // and this operation is cheap.
+    //
+    // We need type annotations here because product can return anything
+    // implementing Product<&i32>.
     let most_common_prod: i32 = ids_by_count.iter().rev().take(3).product();
     let least_common_prod: i32 = ids_by_count.iter().take(3).product();
 
