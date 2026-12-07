@@ -32,9 +32,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     // We need type annotations here because product can return anything
     // implementing Product<&i32>.
     let most_common_prod: i32 = ids_by_count.iter().rev().take(3).product();
-    let least_common_prod: i32 = ids_by_count.iter().take(3).product();
 
     println!("Product of the three most common ids: {most_common_prod}");
+
+    let least_common_prod: i32 = ids_by_count.iter().take(3).product();
+
     println!("Product of the three least common ids: {least_common_prod}");
 
     Ok(())
